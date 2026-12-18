@@ -44,31 +44,31 @@ bun add diggy
 ### Basic Usage
 
 ```javascript
-import { getDnsRecords } from 'diggy';
+import { getDnsRecords } from "diggy";
 
 // Fetch all DNS records for a domain
-const allRecords = await getDnsRecords('example.com');
+const allRecords = await getDnsRecords("example.com");
 console.log(allRecords);
 
 // Fetch specific record types
-const aRecords = await getDnsRecords('example.com', 'A');
-const txtRecords = await getDnsRecords('example.com', 'TXT');
-const mxRecords = await getDnsRecords('example.com', 'MX');
+const aRecords = await getDnsRecords("example.com", "A");
+const txtRecords = await getDnsRecords("example.com", "TXT");
+const mxRecords = await getDnsRecords("example.com", "MX");
 ```
 
 ### TypeScript Support
 
 ```typescript
-import { type AnyDNSRecord, getDnsRecords } from 'diggy';
-const records: AnyDNSRecord[] = await getDnsRecords('example.com', 'A');
+import { type AnyDNSRecord, getDnsRecords } from "diggy";
+const records: AnyDNSRecord[] = await getDnsRecords("example.com", "A");
 ```
 
 ```typescript
 function getDnsRecords(
-  host: string,
-  type?: string,
-  resolver?: string | BuildInDNSResolver | DNSResolver,
-): Promise<AnyDNSRecord[]>
+	host: string,
+	type?: string,
+	resolver?: string | BuildInDNSResolver | DNSResolver,
+): Promise<AnyDNSRecord[]>;
 ```
 
 **Parameters:**
@@ -100,34 +100,34 @@ Diggy includes several pre-configured resolvers:
 
 ```javascript
 // Use Google DNS JSON Over HTTPS
-const records = await getDnsRecords('example.com', 'A', "google");
+const records = await getDnsRecords("example.com", "A", "google");
 
 // Use Cloudflare DNS JSON Over HTTPS
-const records = await getDnsRecords('example.com', 'A', "cloudflare");
+const records = await getDnsRecords("example.com", "A", "cloudflare");
 
 // Use nodejs dns module
-const records = await getDnsRecords('example.com', 'A', "nodejs");
+const records = await getDnsRecords("example.com", "A", "nodejs");
 
 // Use dig command
-const records = await getDnsRecords('example.com', 'A', "dig");
+const records = await getDnsRecords("example.com", "A", "dig");
 ```
 
-| Resolver     | Description                 | Environment                            | 
-|--------------|-----------------------------|----------------------------------------|
-| `google`     | Google DNS over HTTPS       | Browsers, Node.js                      | 
-| `cloudflare` | Cloudflare DNS over HTTPS   | Browsers, Node.js                      | 
-| `nodejs`     | Node.js built-in DNS module | Node.js only                           | 
-| `dig`        | Native dig command          | Node.js only, requires `dig` installed | 
+| Resolver     | Description                 | Environment                            |
+| ------------ | --------------------------- | -------------------------------------- |
+| `google`     | Google DNS over HTTPS       | Browsers, Node.js                      |
+| `cloudflare` | Cloudflare DNS over HTTPS   | Browsers, Node.js                      |
+| `nodejs`     | Node.js built-in DNS module | Node.js only                           |
+| `dig`        | Native dig command          | Node.js only, requires `dig` installed |
 
 ### Configure built-in resolvers
 
 Create your own DNS resolver for custom endpoints:
 
 ```javascript
-import { getDnsRecords, dohResolver } from 'diggy';
+import { getDnsRecords, dohResolver } from "diggy";
 
 const customDohResolver = dohResolver("https://custom.dns.provider/resolve");
-const records = await getDnsRecords('example.com', 'TXT', customDohResolver);
+const records = await getDnsRecords("example.com", "TXT", customDohResolver);
 ```
 
 > 💡 **Tip:** Find more public [DoH endpoints here](https://github.com/curl/curl/wiki/DNS-over-HTTPS)
@@ -135,15 +135,15 @@ const records = await getDnsRecords('example.com', 'TXT', customDohResolver);
 Just like with `dohResolver`, you can also use `digResolver` or `nodeResolver` and specify a custom DNS server:
 
 ```javascript
-import { getDnsRecords, digResolver, nodeResolver } from 'diggy';
+import { getDnsRecords, digResolver, nodeResolver } from "diggy";
 
 // Native nodejs dns resolver witg specific DNS server
-const customNodejsResolver = nodeResolver(['8.8.8.8']);
-const records = await getDnsRecords('example.com', 'A', customNodejsResolver);
+const customNodejsResolver = nodeResolver(["8.8.8.8"]);
+const records = await getDnsRecords("example.com", "A", customNodejsResolver);
 
 // Native dig command with specific DNS server
-const customDigResolver = digResolver('1.1.1.1');
-const records = await getDnsRecords('example.com', 'A', customDigResolver);
+const customDigResolver = digResolver("1.1.1.1");
+const records = await getDnsRecords("example.com", "A", customDigResolver);
 ```
 
 > 💡 **Tip:** Find more public [DNS servers here](https://public-dns.info/)
@@ -152,15 +152,15 @@ You can also **create your own custom resolver** by implementing the `DNSResolve
 
 ```typescript
 export type DNSResolver = (
-  host: string,
-  type: DNSRecordType,
+	host: string,
+	type: DNSRecordType,
 ) => Promise<AnyDNSRecord[]>;
 ```
 
 ## 📝 Supported Record Types
 
 | Type  | Description            | Example Use Case        |
-|-------|------------------------|-------------------------|
+| ----- | ---------------------- | ----------------------- |
 | A     | IPv4 address           | Website hosting         |
 | AAAA  | IPv6 address           | IPv6 connectivity       |
 | CNAME | Canonical name         | Domain aliases          |
@@ -176,22 +176,28 @@ export type DNSResolver = (
 DNS records are returned as an array of objects with the following structure:
 
 ```typescript
-import { CaaRecordData, MxRecordData, SoaRecordData, SrvRecordData, NaptrRecordData } from "./types";
+import {
+	CaaRecordData,
+	MxRecordData,
+	SoaRecordData,
+	SrvRecordData,
+	NaptrRecordData,
+} from "./types";
 
 interface AnyDNSRecord {
-  name: string;    // Domain name
-  type: string;    // Record type (A, AAAA, MX, etc.)
-  ttl: number;     // Time-to-live in seconds
+	name: string; // Domain name
+	type: string; // Record type (A, AAAA, MX, etc.)
+	ttl: number; // Time-to-live in seconds
 
-  // Record data (format varies by type)
-  data:
-    | string
-    | string[]
-    | MxRecordData
-    | SoaRecordData
-    | CaaRecordData
-    | NaptrRecordData
-    | SrvRecordData;
+	// Record data (format varies by type)
+	data:
+		| string
+		| string[]
+		| MxRecordData
+		| SoaRecordData
+		| CaaRecordData
+		| NaptrRecordData
+		| SrvRecordData;
 }
 ```
 
@@ -199,35 +205,35 @@ interface AnyDNSRecord {
 
 ```json
 [
-  {
-    "name": "example.com",
-    "type": "SOA",
-    "ttl": 3600,
-    "data": {
-      "nsname": "ns1.example.com.",
-      "hostmaster": "hostmaster.example.com.",
-      "serial": 2025051204,
-      "refresh": 10800,
-      "retry": 3600,
-      "expire": 604800,
-      "minttl": 3600
-    }
-  },
-  {
-    "name": "example.cz",
-    "type": "A",
-    "ttl": 1800,
-    "data": "66.33.66.33"
-  },
-  {
-    "name": "example.cz",
-    "type": "MX",
-    "ttl": 60,
-    "data": {
-      "priority": 10,
-      "exchange": "mail.example.com"
-    }
-  }
+	{
+		"name": "example.com",
+		"type": "SOA",
+		"ttl": 3600,
+		"data": {
+			"nsname": "ns1.example.com.",
+			"hostmaster": "hostmaster.example.com.",
+			"serial": 2025051204,
+			"refresh": 10800,
+			"retry": 3600,
+			"expire": 604800,
+			"minttl": 3600
+		}
+	},
+	{
+		"name": "example.cz",
+		"type": "A",
+		"ttl": 1800,
+		"data": "66.33.66.33"
+	},
+	{
+		"name": "example.cz",
+		"type": "MX",
+		"ttl": 60,
+		"data": {
+			"priority": 10,
+			"exchange": "mail.example.com"
+		}
+	}
 ]
 ```
 
@@ -251,6 +257,6 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
---- 
+---
 
 Made with ❤️ by the [Roman Ožana](https://ozana.cz)
